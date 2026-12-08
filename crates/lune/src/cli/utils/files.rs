@@ -52,6 +52,8 @@ pub fn discover_script_path(path: impl Into<PathBuf>, in_home_dir: bool) -> Resu
     }
 }
 
+const SCRIPT_DIRS: [&str; 4] = ["soleil", ".soleil", "lune", ".lune"];
+
 /**
     Discovers a script file path based on a given script name, and tries to
     find scripts in `lune` and `.lune` folders if one was not directly found.
@@ -75,17 +77,13 @@ pub fn discover_script_path_including_lune_dirs(path: impl AsRef<Path>) -> Resul
 
             // Otherwise we take a look in relative lune and .lune
             // directories + the home directory for the current user
-            let res = discover_script_path(Path::new("lune").join(path), false)
-                .or_else(|_| discover_script_path(Path::new(".lune").join(path), false))
-                .or_else(|_| discover_script_path(Path::new("lune").join(path), true))
-                .or_else(|_| discover_script_path(Path::new(".lune").join(path), true));
-
-            match res {
-                // NOTE: The first error message is generally more
-                // descriptive than the ones for the lune subfolders
-                Err(_) => Err(e),
-                Ok(path) => Ok(path),
-            }
+            [false, true]
+                .into_iter()
+                .flat_map(|in_home| SCRIPT_DIRS.iter().map(move |dir| (dir, in_home)))
+                .find_map(|(dir, in_home)| {
+                    discover_script_path(Path::new(dir).join(path), in_home).ok()
+                })
+                .ok_or(e)
         }
     }
 }

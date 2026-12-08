@@ -7,6 +7,8 @@ mod globals;
 mod library;
 mod require;
 
+const REGISTERED_MODULES: &str = "_REGISTEREDMODULES";
+
 pub use self::global::LuneStandardGlobal;
 pub use self::globals::version::set_global_version;
 pub use self::library::LuneStandardLibrary;
@@ -36,10 +38,33 @@ pub fn inject_globals(lua: Lua) -> LuaResult<()> {
     Errors when out of memory, or if *default* Lua globals are missing.
 */
 pub fn inject_std(lua: Lua) -> LuaResult<()> {
-    for library in LuneStandardLibrary::ALL {
-        let alias = format!("@lune/{}", library.name());
+    let registered =
+        if let Some(table) = lua.named_registry_value::<Option<LuaTable>>(REGISTERED_MODULES)? {
+            table
+        } else {
+            let table = lua.create_table()?;
+            lua.set_named_registry_value(REGISTERED_MODULES, &table)?;
+            table
+        };
+    let loader = lua.create_function(|lua, (modules, name): (LuaTable, LuaString)| {
+        let name = name.to_str()?;
+        let short = name
+            .strip_prefix("@soleil/")
+            .or_else(|| name.strip_prefix("@lune/"));
+        let Some(library) = short.and_then(|short| {
+            LuneStandardLibrary::ALL
+                .iter()
+                .find(|library| library.name() == short)
+        }) else {
+            return Ok(LuaValue::Nil);
+        };
         let module = library.module(lua.clone())?;
-        lua.register_module(&alias, module)?;
-    }
-    Ok(())
+        tracing::trace!(library = library.name(), "library created");
+        modules.raw_set(format!("@soleil/{}", library.name()), &module)?;
+        modules.raw_set(format!("@lune/{}", library.name()), &module)?;
+        Ok(LuaValue::Table(module))
+    })?;
+    let metatable = lua.create_table()?;
+    metatable.raw_set("__index", loader)?;
+    registered.set_metatable(Some(metatable))
 }

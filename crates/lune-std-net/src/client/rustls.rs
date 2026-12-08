@@ -7,6 +7,7 @@ use rustls::{ClientConfig, crypto::ring};
 
 static PROVIDER_INITIALIZED: AtomicBool = AtomicBool::new(false);
 
+#[allow(deprecated)]
 pub fn initialize_provider() {
     if !PROVIDER_INITIALIZED.load(Ordering::Relaxed) {
         PROVIDER_INITIALIZED.store(true, Ordering::Relaxed);

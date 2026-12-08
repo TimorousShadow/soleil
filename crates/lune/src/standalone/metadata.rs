@@ -1,7 +1,13 @@
-use std::{env, path::PathBuf, sync::LazyLock};
+use std::{
+    env,
+    io::SeekFrom,
+    path::{Path, PathBuf},
+    sync::LazyLock,
+};
 
 use anyhow::{Result, bail};
 use async_fs as fs;
+use futures_lite::{AsyncReadExt, AsyncSeekExt};
 use mlua::prelude::LuaCompiler;
 
 pub static CURRENT_EXE: LazyLock<PathBuf> =
@@ -37,6 +43,9 @@ impl Metadata {
         is a standalone binary, and if so, the bytes of the binary.
     */
     pub async fn check_env() -> (bool, Vec<u8>) {
+        if !ends_with_magic(&CURRENT_EXE).await {
+            return (false, Vec::new());
+        }
         let contents = fs::read(CURRENT_EXE.to_path_buf())
             .await
             .unwrap_or_default();
@@ -98,4 +107,16 @@ impl Metadata {
         bytes.extend_from_slice(MAGIC);
         bytes
     }
+}
+
+async fn ends_with_magic(path: &Path) -> bool {
+    let Ok(mut file) = fs::File::open(path).await else {
+        return false;
+    };
+    let mut tail = [0u8; MAGIC.len()];
+    file.seek(SeekFrom::End(-(MAGIC.len() as i64)))
+        .await
+        .is_ok()
+        && file.read_exact(&mut tail).await.is_ok()
+        && &tail == MAGIC
 }

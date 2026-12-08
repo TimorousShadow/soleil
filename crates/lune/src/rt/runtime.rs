@@ -83,7 +83,9 @@ impl Runtime {
         - If any of the standard globals and libraries fail to inject
     */
     pub fn new() -> LuaResult<Self> {
+        tracing::debug!("creating luau vm");
         let lua = Lua::new();
+        tracing::debug!("luau vm created");
 
         let sched = Scheduler::new(lua.clone());
         let fns = Functions::new(lua.clone()).expect("has scheduler");
@@ -110,6 +112,7 @@ impl Runtime {
             lune_std::set_global_version(&lua, env!("CARGO_PKG_VERSION"));
             lune_std::inject_globals(lua.clone())?;
         }
+        tracing::debug!("globals injected");
 
         // Sandbox the Luau VM and make it go zooooooooom
         lua.sandbox(true)?;
@@ -240,9 +243,9 @@ impl Runtime {
                 "Library names must start with '@'",
             )));
         }
-        if name.starts_with("@lune/") {
+        if name.starts_with("@lune/") || name.starts_with("@soleil/") {
             return Err(RuntimeError::from(LuaError::external(
-                "Library names must not start with '@lune/'",
+                "Library names must not start with '@lune/' or '@soleil/'",
             )));
         }
         if name.starts_with("@self/") {
@@ -367,9 +370,11 @@ impl Runtime {
         {
             lune_std::inject_std(self.lua.clone())?;
         }
+        tracing::debug!("standard libraries injected");
 
         // Enable / disable the JIT as requested, before loading anything
         self.lua.enable_jit(self.jit.enabled());
+        super::tuning::apply(&self.lua);
 
         // Load our "main" thread
         let main = self
@@ -379,6 +384,7 @@ impl Runtime {
 
         // Run it on our scheduler until it and any other spawned threads complete
         let main_thread_id = self.sched.push_thread_back(main, ())?;
+        tracing::debug!("main chunk compiled");
         self.sched.run().await;
 
         let main_thread_values = self

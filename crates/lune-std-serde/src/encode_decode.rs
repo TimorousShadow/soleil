@@ -1,3 +1,4 @@
+use bstr::ByteSlice;
 use mlua::prelude::*;
 
 use serde_json::Value as JsonValue;
@@ -135,6 +136,11 @@ pub fn decode(
     let bytes = bytes.as_ref();
     match config.format {
         EncodeDecodeFormat::Json => {
+            if bytes.find(b"null").is_none()
+                && let Ok(value) = decode_json_streaming(bytes, lua)
+            {
+                return Ok(value);
+            }
             let value: JsonValue = serde_json::from_slice(bytes).into_lua_err()?;
             lua.to_value_with(&value, LUA_SERIALIZE_OPTIONS)
         }
@@ -161,4 +167,14 @@ pub fn decode(
             }
         }
     }
+}
+
+fn decode_json_streaming(bytes: &[u8], lua: &Lua) -> LuaResult<LuaValue> {
+    let mut deserializer = serde_json::Deserializer::from_slice(bytes);
+    let value = lua.to_value_with(
+        &serde_transcode::Transcoder::new(&mut deserializer),
+        LUA_SERIALIZE_OPTIONS,
+    )?;
+    deserializer.end().into_lua_err()?;
+    Ok(value)
 }

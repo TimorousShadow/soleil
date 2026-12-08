@@ -138,7 +138,7 @@ end
 
 	@param format The format to use
 	@param s The string to compress
-	@param level The compression level to use, clamped to the format's limits. The best compression level is used by default
+	@param level The compression level to use, clamped to the format's limits. The format's own default level is used when omitted, which is much faster than the best level
 	@return The compressed string
 ]=]
 function serde.compress(

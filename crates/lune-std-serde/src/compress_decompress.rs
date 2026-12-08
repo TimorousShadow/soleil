@@ -7,7 +7,7 @@ use futures_lite::io::{BufReader, copy};
 use lz4::{Decoder, EncoderBuilder};
 
 use async_compression::{
-    Level::Best as CompressionQuality,
+    Level::Default as CompressionQuality,
     Level::Precise as PreciseCompressionQuality,
     futures::bufread::{
         BrotliDecoder, BrotliEncoder, GzipDecoder, GzipEncoder, ZlibDecoder, ZlibEncoder,

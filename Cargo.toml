@@ -19,20 +19,11 @@ members = [
     "crates/mlua-luau-scheduler",
 ]
 
-# Profile for building the release binary, with the following options set:
-#
-# 1. Optimize for size
-# 2. Automatically strip symbols from the binary
-# 3. Enable link-time optimization
-#
-# Note that we could abort instead of panicking to cut down on size
-# even more, but because we use the filesystem & some other APIs we
-# need the panic unwinding to properly handle usage of said APIs
-#
 [profile.release]
-opt-level = "z"
+opt-level = 3
 strip = true
-lto = true
+lto = "fat"
+codegen-units = 1
 
 # Lints for all crates in the workspace
 #

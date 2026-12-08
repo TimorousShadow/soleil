@@ -9,7 +9,27 @@ pub(crate) mod standalone;
 
 use lune_utils::fmt::Label;
 
+#[global_allocator]
+static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
+#[cfg(windows)]
+mod timer {
+    #[link(name = "winmm")]
+    unsafe extern "system" {
+        fn timeBeginPeriod(period: u32) -> u32;
+    }
+
+    pub fn raise_resolution() {
+        unsafe {
+            timeBeginPeriod(1);
+        }
+    }
+}
+
 fn main() -> ExitCode {
+    #[cfg(windows)]
+    timer::raise_resolution();
+
     tracing_subscriber::fmt()
         .compact()
         .with_env_filter(tracing_subscriber::filter::EnvFilter::from_default_env())

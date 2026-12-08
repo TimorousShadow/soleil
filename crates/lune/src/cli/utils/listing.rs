@@ -21,9 +21,12 @@ pub async fn find_lune_scripts(in_home_dir: bool) -> Result<Vec<(String, String)
     } else {
         PathBuf::new()
     };
-    let mut lune_dir = fs::read_dir(base_path.join("lune")).await;
-    if lune_dir.is_err() {
-        lune_dir = fs::read_dir(base_path.join(".lune")).await;
+    let mut lune_dir = fs::read_dir(base_path.join("soleil")).await;
+    for name in [".soleil", "lune", ".lune"] {
+        if lune_dir.is_ok() {
+            break;
+        }
+        lune_dir = fs::read_dir(base_path.join(name)).await;
     }
     match lune_dir {
         Ok(mut dir) => {

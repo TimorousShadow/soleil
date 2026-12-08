@@ -18,7 +18,7 @@ const RELEASE_REQUEST_HEADERS: &[(&str, &str)] = &[
     (
         "User-Agent",
         concat!(
-            "Lune/",
+            "Soleil/",
             env!("CARGO_PKG_VERSION"),
             " (",
             env!("CARGO_PKG_REPOSITORY"),
@@ -47,11 +47,11 @@ pub async fn get_or_download_base_executable(target: BuildTarget) -> BuildResult
     // The target is not cached, we must download it
     println!("Requested target '{target}' does not exist in cache");
     let version = env!("CARGO_PKG_VERSION");
-    let target_triple = format!("lune-{version}-{target}");
+    let target_triple = format!("soleil-{version}-{target}");
 
     let release_url = format!(
         "{base_url}/v{version}/{target_triple}.zip",
-        base_url = "https://github.com/lune-org/lune/releases/download",
+        base_url = "https://github.com/TimorousShadow/soleil/releases/download",
     );
 
     // NOTE: This is not entirely accurate, but it is clearer for a user

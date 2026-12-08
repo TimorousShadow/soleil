@@ -29,7 +29,7 @@ impl Default for CliSubcommand {
     }
 }
 
-/// Lune, a standalone Luau runtime
+/// Soleil, a fast standalone Luau runtime
 #[derive(Parser, Debug, Default, Clone)]
 #[command(version, about, long_about = None)]
 pub struct Cli {
