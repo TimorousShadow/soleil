@@ -87,8 +87,14 @@ cargo build --release
 
 The binary is `target/release/soleil`. `cargo test -p soleil` runs the Luau test suite; the Roblox file tests need the `tests/roblox/rbx-test-files` submodule.
 
+## Contributing
+
+Issues and pull requests are welcome, especially ones with benchmark numbers. Read the [contributing guide](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md) first, and report security problems privately as described in [SECURITY.md](SECURITY.md). Bugs that also happen in Lune belong in the [Lune repository](https://github.com/lune-org/lune/issues).
+
 ## Credits and license
 
 Soleil is a fork of [Lune](https://github.com/lune-org/lune) by Filip Tibell and its contributors, who wrote nearly all of this code. Their history is kept in this repository.
+
+Soleil is an independent fork. It is not affiliated with or endorsed by the Lune project.
 
 Licensed under the [Mozilla Public License 2.0](LICENSE.txt), like Lune. Changes for Soleil by TimorousShadow.

@@ -1,0 +1,17 @@
+name: Feature request
+description: An idea that makes Soleil faster or easier to use
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you are trying to do
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you propose
+      description: New standard library APIs usually belong in Lune itself, so that scripts stay portable between both.
+    validations:
+      required: true

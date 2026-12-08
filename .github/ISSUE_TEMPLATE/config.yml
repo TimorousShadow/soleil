@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Standard library documentation
+    url: https://lune-org.github.io/docs
+    about: Soleil uses the same APIs as Lune.
+  - name: Bug that also happens in Lune
+    url: https://github.com/lune-org/lune/issues
+    about: Report it to Lune, Soleil picks up upstream fixes.
+  - name: Security problem
+    url: https://github.com/TimorousShadow/soleil/security
+    about: Report vulnerabilities privately, not as an issue.

@@ -1,0 +1,27 @@
+name: Performance
+description: Something is slow, slower than Lune, or got slower in a new version
+labels: [performance]
+body:
+  - type: textarea
+    id: script
+    attributes:
+      label: Script
+      description: A script that reproduces it, ideally one that runs for at least a second.
+      render: luau
+    validations:
+      required: true
+  - type: textarea
+    id: numbers
+    attributes:
+      label: Timings
+      description: How long it takes with Soleil, and with Lune or the previous Soleil version if you have them.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: machine
+    attributes:
+      label: Machine
+      description: Output of `soleil --version`, your CPU and operating system.
+    validations:
+      required: true
