@@ -8,6 +8,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Soleil 0.1.0
+
+First release of Soleil, forked from Lune 0.11.2.
+
+### Changed
+
+- Release builds are optimized for speed (`opt-level = 3`, fat LTO, one codegen unit) instead of size
+- mimalloc is the global allocator
+- Standard libraries are created on their first `require` instead of at startup
+- The executable reads only its last 8 bytes to detect a standalone script, instead of the whole file
+- Scripts compile at Luau optimization level 2 with type information, and the JIT inliner is enabled
+- `serde.decode("json", ...)` builds Luau tables directly when the input contains no `null`
+- `serde.compress` defaults to each format's default level instead of the best level
+- Dependencies are updated to their latest compatible versions
+- The binary is named `soleil`, `_VERSION` reads `Soleil x.y.z+luau`, and type definitions live in `~/.soleil/.typedefs`
+
+### Added
+
+- `@soleil/*` aliases for every standard library, next to `@lune/*`
+- `soleil/` and `.soleil/` script folders, searched before `lune/` and `.lune/`
+- `SOLEIL_LUAU_OPTIMIZATION`, `SOLEIL_LUAU_TYPE_INFO`, `SOLEIL_JIT_INLINER`, `SOLEIL_LUAU_JIT` and `SOLEIL_GC_GOAL` environment variables
+- A benchmark suite in `bench/`
+
+### Fixed
+
+- `task.wait()` on Windows waited about 15.6 ms instead of 1 ms, because the system timer resolution was never raised
+
+### Removed
+
+- The crates.io release workflow
+
 ## `0.11.2` - November 30th, 2026
 
 ### Added
